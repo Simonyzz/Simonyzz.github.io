@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yun Zhang · Personal Website</title>
+  <meta name="description" content="Yun Zhang's Personal Homepage" />
+  <script>
+    // 尽早确定语言，避免页面先闪一下另一种语言
+    // 优先用访客上次的选择；没有的话，中文浏览器显示中文，其他显示英文
+    (function () {
+      var l = localStorage.getItem('lang') ||
+        ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+      document.documentElement.dataset.lang = l;
+      document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+    })();
+  </script>
+  <style>
+    /* ========== 主题颜色：改这里就能换配色 ========== */
+    :root {
+      --bg: #fafaf9;
+      --card: #ffffff;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #e7e5e4;
+      --accent: #6366f1;
+      --accent-soft: #eef2ff;
+    }
+    [data-theme="dark"] {
+      --bg: #0c0a09;
+      --card: #1c1917;
+      --text: #f5f5f4;
+      --muted: #a8a29e;
+      --border: #292524;
+      --accent: #818cf8;
+      --accent-soft: #1e1b4b;
+    }
+
+    /* ========== 中英文切换：data-l="en" 只在英文显示，data-l="zh" 只在中文显示 ========== */
+    html[data-lang="en"] [data-l="zh"],
+    html[data-lang="zh"] [data-l="en"] { display: none !important; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: background .3s, color .3s;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+    /* 导航 */
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .logo { font-weight: 700; font-size: 18px; }
+    .nav-links { display: flex; gap: 24px; align-items: center; font-size: 15px; }
+    .nav-links a { color: var(--muted); transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .theme-btn {
+      background: none; border: 1px solid var(--border); color: var(--text);
+      min-width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 16px;
+    }
+    .lang-btn { font-size: 14px; font-weight: 600; padding: 0 10px; margin-right: -12px; }
+
+    /* 首屏 */
+    .hero { padding: 100px 0 80px; display: flex; gap: 40px; align-items: center; }
+    .avatar {
+      flex-shrink: 0; width: 140px; height: 140px; border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: grid; place-items: center; color: #fff; font-size: 56px; font-weight: 700;
+      box-shadow: 0 20px 40px -12px rgba(99,102,241,.45);
+    }
+    .hero h1 { font-size: 42px; line-height: 1.2; margin-bottom: 12px; }
+    html[data-lang="zh"] .hero h1 { font-size: 38px; } /* 中文字更宽，稍微缩小以免标题折行 */
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 18px; margin-bottom: 24px; }
+    .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 10px 22px; border-radius: 10px; font-size: 15px; font-weight: 500;
+      border: 1px solid var(--border); transition: transform .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px rgba(0,0,0,.2); }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* 通用区块 */
+    section { padding: 60px 0; }
+    h2 { font-size: 26px; margin-bottom: 28px; display: flex; align-items: center; gap: 10px; }
+    h2::before { content: ""; width: 6px; height: 24px; border-radius: 3px; background: var(--accent); }
+
+    .about p { color: var(--muted); font-size: 17px; margin-bottom: 12px; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; }
+    .tag-label { font-size: 15px; font-weight: 600; margin: 24px 0 10px; }
+    .tag {
+      padding: 6px 16px; border-radius: 999px; font-size: 14px;
+      background: var(--accent-soft); color: var(--accent); font-weight: 500;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; transition: transform .25s, border-color .25s;
+      display: block;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .card .icon { font-size: 30px; margin-bottom: 12px; }
+    .card h3 { font-size: 18px; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 14px; }
+    .card-points { color: var(--muted); font-size: 14px; margin: 12px 0 0 18px; }
+    .card-points li { margin-bottom: 4px; }
+    .card-points b { color: var(--text); font-weight: 600; }
+    .card-tags { margin-top: 16px; gap: 8px; }
+    .card-tags .tag { font-size: 12px; padding: 3px 12px; }
+    .badge {
+      display: inline-block; vertical-align: middle; margin-left: 8px;
+      font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px;
+      border: 1px solid var(--accent); color: var(--accent);
+    }
+    .card-link { display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--accent); }
+
+    .timeline { border-left: 2px solid var(--border); padding-left: 24px; }
+    .tl-item { position: relative; margin-bottom: 28px; }
+    .tl-item::before {
+      content: ""; position: absolute; left: -31px; top: 8px;
+      width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 0 4px var(--bg);
+    }
+    .tl-item time, .tl-item .tl-org { font-size: 13px; color: var(--accent); font-weight: 600; }
+    .tl-item h3 { font-size: 17px; }
+    .tl-item p { color: var(--muted); font-size: 15px; }
+
+    .contact { text-align: center; }
+    .contact h2 { justify-content: center; }
+    .contact p { color: var(--muted); margin-bottom: 24px; }
+    .contact .btns { justify-content: center; }
+
+    /* 微信二维码弹窗（二维码区域始终白底，方便扫码） */
+    .qr-modal {
+      position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+      background: rgba(0,0,0,.55); backdrop-filter: blur(4px);
+    }
+    .qr-modal[hidden] { display: none; }
+    .qr-box {
+      background: #fff; color: #1c1917; border-radius: 16px; padding: 24px;
+      text-align: center; width: min(320px, 86vw);
+    }
+    .qr-box img { width: 100%; display: block; margin-bottom: 12px; }
+    .qr-box p { color: #78716c; font-size: 14px; margin-bottom: 16px; }
+    .qr-box .btn { border-color: #e7e5e4; color: #1c1917; }
+
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 40px 0; border-top: 1px solid var(--border); }
+
+    /* 滚动渐入动画 */
+    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .7s; }
+    .js .reveal.show { opacity: 1; transform: none; }
+
+    /* 手机适配 */
+    @media (max-width: 640px) {
+      .hero { flex-direction: column; text-align: center; padding: 60px 0 40px; }
+      .hero h1, html[data-lang="zh"] .hero h1 { font-size: 32px; }
+      .btns { justify-content: center; }
+      .nav-links a { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="#" class="logo">✨ Yun Zhang</a>
+      <div class="nav-links">
+        <a href="#about"><span data-l="en">About</span><span data-l="zh">关于我</span></a>
+        <a href="#projects"><span data-l="en">Projects</span><span data-l="zh">项目</span></a>
+        <a href="#experience"><span data-l="en">Experience</span><span data-l="zh">经历</span></a>
+        <a href="#contact"><span data-l="en">Contact</span><span data-l="zh">联系</span></a>
+        <button class="theme-btn lang-btn" id="langBtn" title="中文 / English">
+          <span data-l="en">中</span><span data-l="zh">EN</span>
+        </button>
+        <button class="theme-btn" id="themeBtn" title="Dark / Light">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- 首屏 -->
+    <header class="hero">
+      <!-- 头像照片：换图就替换 avatar.jpg；background-size 控制放大倍数，background-position 控制取景位置 -->
+      <div class="avatar" role="img" aria-label="Avatar"
+           style="background: url('avatar.jpg') 68% 62% / 200% no-repeat;"></div>
+      <div>
+        <h1 data-l="en">Hello, I'm <span>Yun Zhang</span> (Simon) 👋</h1>
+        <h1 data-l="zh">你好，我是 <span>Yun Zhang</span> <i style="font-style:normal;white-space:nowrap">(Simon) 👋</i></h1>
+        <p data-l="en">Third-year Computing student at Queen's University, seeking <strong>Backend &amp; AI internships</strong> for Summer 2027.</p>
+        <p data-l="zh">女王大学（Queen's University）Computing 专业大三学生，正在寻找 2027 年暑期<strong>后端 &amp; AI 实习</strong>。</p>
+        <div class="btns">
+          <a href="#projects" class="btn primary"><span data-l="en">View My Work</span><span data-l="zh">查看我的项目</span></a>
+          <a href="#contact" class="btn"><span data-l="en">Get In Touch</span><span data-l="zh">联系我</span></a>
+        </div>
+      </div>
+    </header>
+
+    <!-- About -->
+    <section id="about" class="about reveal">
+      <h2><span data-l="en">About Me</span><span data-l="zh">关于我</span></h2>
+      <p data-l="en">I'm a third-year Computing student at Queen's University. I'm especially interested in backend development and AI, and I'm currently looking for backend or AI internship opportunities for Summer 2027.</p>
+      <p data-l="zh">我是女王大学（Queen's University）Computing 专业的大三学生，主要对后端开发和 AI 感兴趣，目前正在寻找 2027 年暑期的后端或 AI 实习机会。</p>
+      <p data-l="en">Outside of coding, you'll usually find me playing badminton or billiards (and occasionally soccer, though it's been a while). I also play online games like Valorant and Genshin Impact, and I love watching sports and esports. I'm a longtime EDG fan!</p>
+      <p data-l="zh">写代码之外，我常去打羽毛球和台球，偶尔也踢踢足球（虽然已经很久没踢了）。我也喜欢玩无畏契约（Valorant）、原神等网络游戏，平时爱看体育和电竞比赛，是 EDG 的忠实粉丝！</p>
+      <!-- 技术栈：以后要加新技术，复制一行 <span class="tag">...</span> 改名字即可 -->
+      <h3 class="tag-label"><span data-l="en">Tech Stack</span><span data-l="zh">技术栈</span></h3>
+      <div class="tags">
+        <span class="tag">Python</span>
+        <span class="tag">Java</span>
+        <span class="tag">C#</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">TypeScript</span>
+        <span class="tag">Next.js</span>
+        <span class="tag">MySQL</span>
+        <span class="tag">REST API</span>
+        <span class="tag">Git</span>
+        <span class="tag">Linux</span>
+        <span class="tag">Bash</span>
+        <span class="tag">Haskell</span>
+        <span class="tag">Prolog</span>
+        <span class="tag">LaTeX</span>
+      </div>
+
+      <h3 class="tag-label"><span data-l="en">Interests</span><span data-l="zh">兴趣爱好</span></h3>
+      <div class="tags">
+        <span class="tag">🏸 <span data-l="en">Badminton</span><span data-l="zh">羽毛球</span></span>
+        <span class="tag">🎱 <span data-l="en">Billiards</span><span data-l="zh">台球</span></span>
+        <span class="tag">⚽ <span data-l="en">Soccer</span><span data-l="zh">足球</span></span>
+        <span class="tag">🎮 <span data-l="en">Valorant</span><span data-l="zh">无畏契约</span></span>
+        <span class="tag">✨ <span data-l="en">Genshin Impact</span><span data-l="zh">原神</span></span>
+        <span class="tag">🏆 <span data-l="en">Esports</span><span data-l="zh">电竞</span> · EDG</span>
+      </div>
+    </section>
+
+    <!-- 作品：每个项目是一张 card；以后加项目就复制一整个 <a class="card">...</a> -->
+    <section id="projects" class="reveal">
+      <h2><span data-l="en">Projects</span><span data-l="zh">项目</span></h2>
+      <div class="grid">
+        <!-- 目前只有一个项目，所以让它占满整行；有了第二个项目后可以去掉 style="grid-column:1/-1" -->
+        <a class="card" href="https://github.com/Simonyzz/wechat-group-anti-fraud" target="_blank" style="grid-column:1/-1">
+          <div class="icon">🛡️</div>
+          <h3 data-l="en">WeChat Group Anti-Fraud System <span class="badge">Solo Project</span></h3>
+          <h3 data-l="zh">微信群反诈骗系统 <span class="badge">独立开发</span></h3>
+          <p data-l="en">Designed and built end-to-end on my own: an anti-fraud system for the Great Panda Society (GPS) Smart Campus Platform that identifies and blocks ghostwriting services, spam ads and scams in student WeChat groups.</p>
+          <p data-l="zh">独立完成设计与开发：为 Great Panda Society（GPS）智慧校园平台打造的反诈骗系统，用于识别和拦截学生微信群中的代写、垃圾广告和诈骗行为。</p>
+          <ul class="card-points" data-l="en">
+            <li><b>Blacklist API:</b> real-time lookup by WeChat ID or email, used by the admission system to auto-reject flagged applicants</li>
+            <li><b>Report &amp; review workflow:</b> public report form plus an admin review queue; approved reports sync to the blacklist with de-duplication</li>
+            <li><b>Keyword detection:</b> categorized sensitive-word library (ghostwriting / ads / fraud) exposed as a reusable API, ready for a future monitoring bot</li>
+            <li><b>Swappable data layer:</b> Google Sheets for non-technical admins, isolated in one module so migrating to Postgres or Firebase means changing a single file</li>
+          </ul>
+          <ul class="card-points" data-l="zh">
+            <li><b>黑名单 API：</b>按微信号或邮箱实时查询，入群审核系统据此自动拒绝被标记的申请者</li>
+            <li><b>举报与审核流程：</b>公开举报表单 + 管理员审核队列，审核通过后自动同步到黑名单并去重</li>
+            <li><b>关键词检测：</b>分类敏感词库（代写 / 广告 / 诈骗），封装为可复用 API，方便以后接入自动监控机器人</li>
+            <li><b>可替换的数据层：</b>用 Google Sheets 方便非技术管理员使用，数据访问集中在一个模块里，迁移到 Postgres 或 Firebase 只需改一个文件</li>
+          </ul>
+          <div class="tags card-tags">
+            <span class="tag">Next.js</span>
+            <span class="tag">TypeScript</span>
+            <span class="tag">React</span>
+            <span class="tag">REST API</span>
+            <span class="tag">Google Sheets API</span>
+          </div>
+          <span class="card-link"><span data-l="en">View on GitHub →</span><span data-l="zh">在 GitHub 上查看 →</span></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Experience：每段经历是一个 tl-item；有了起止时间可以加在 tl-org 那一行，例如 "Queen's Game Development Club · 2025 — Present" -->
+    <section id="experience" class="reveal">
+      <h2><span data-l="en">Experience</span><span data-l="zh">经历</span></h2>
+      <div class="timeline">
+        <div class="tl-item">
+          <span class="tl-org">Queen's Game Development Club · <span data-l="en">Sep 2026 — Present</span><span data-l="zh">2026.09 — 至今</span></span>
+          <h3>Backend Developer</h3>
+          <p data-l="en">Maintain and develop the club's website using JavaScript.</p>
+          <p data-l="zh">女王大学游戏开发社团后端开发，负责社团网站的开发与维护，主要使用 JavaScript。</p>
+        </div>
+        <div class="tl-item">
+          <span class="tl-org">Queen's Computing Students' Association (COMPSA) · <span data-l="en">Aug 2026 — Present</span><span data-l="zh">2026.08 — 至今</span></span>
+          <h3>Exam Tutorial Coordinator</h3>
+          <p data-l="en">Organized 4 exam review tutorials this term, covering second- and third-year Computing courses.</p>
+          <p data-l="zh">女王大学计算机学生会考试辅导协调人，本学期组织了 4 场考前辅导课，覆盖大二、大三的 Computing 课程。</p>
+        </div>
+        <div class="tl-item">
+          <span class="tl-org">The Great Panda Society (GPS) · <span data-l="en">Mar 2026 — Present</span><span data-l="zh">2026.03 — 至今</span></span>
+          <h3 data-l="en">Marketing &amp; Promotion Team Member</h3>
+          <h3 data-l="zh">宣传部成员</h3>
+          <p data-l="en">Write WeChat promotional articles for club events (3 published so far, with a Spring Festival Gala preview coming next term) and help run the club's WeChat Official Account, which has 6,000+ followers. Also independently built the club's <a href="#projects" style="color:var(--accent)">WeChat Group Anti-Fraud System</a>.</p>
+          <p data-l="zh">女王大学华人社团宣传部成员，负责撰写活动的微信宣发推文（已发布 3 篇，春晚预热推文将于下学期开学发布），同时参与运营拥有 6000+ 关注者的社团公众号。另外独立开发了社团的<a href="#projects" style="color:var(--accent)">微信群反诈骗系统</a>。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 联系 -->
+    <section id="contact" class="contact reveal">
+      <h2><span data-l="en">Let's Connect!</span><span data-l="zh">保持联系！</span></h2>
+      <p data-l="en">Have an idea, a collaboration opportunity, or just want to say hello? Feel free to reach out!</p>
+      <p data-l="zh">有想法、合作机会，或者只是想打个招呼？欢迎随时联系我！</p>
+      <div class="btns">
+        <a class="btn primary" href="mailto:zyun0813@gmail.com">📧 <span data-l="en">Send Email</span><span data-l="zh">发送邮件</span></a>
+        <!-- 微信只在中文版显示；点击弹出二维码（图片是 wechat-qr.png） -->
+        <button class="btn" data-l="zh" id="wechatBtn" style="cursor:pointer;background:none;color:inherit;font-family:inherit">💬 微信</button>
+        <a class="btn" href="https://github.com/Simonyzz" target="_blank">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/yun-zhang-890a0a3a1/" target="_blank">LinkedIn</a>
+        <!-- 简历按钮暂时隐藏。简历准备好后：英文简历命名为 resume.pdf，中文简历命名为 resume-zh.pdf，
+             放在和 index.html 同一个文件夹里，再删掉这段注释的开头和结尾，让下面两行生效
+        <a class="btn" data-l="en" href="resume.pdf" target="_blank">📄 Resume</a>
+        <a class="btn" data-l="zh" href="resume-zh.pdf" target="_blank">📄 简历</a>
+        -->
+      </div>
+    </section>
+  </main>
+
+  <!-- 微信二维码弹窗 -->
+  <div class="qr-modal" id="qrModal" hidden>
+    <div class="qr-box">
+      <img src="wechat-qr.png" alt="微信二维码" />
+      <p>微信扫一扫，添加我为好友</p>
+      <button class="btn" id="qrClose" style="cursor:pointer;font-family:inherit;background:none">关闭</button>
+    </div>
+  </div>
+
+  <footer>© <span id="year"></span> Yun Zhang · <span data-l="en">Made with ❤️</span><span data-l="zh">用 ❤️ 搓出来的</span></footer>
+
+  <script>
+    // 中英文切换（会记住访客的选择）
+    const titles = { en: 'Yun Zhang · Personal Website', zh: 'Yun Zhang · 个人主页' };
+    const setLang = l => {
+      document.documentElement.dataset.lang = l;
+      document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+      document.title = titles[l];
+    };
+    setLang(document.documentElement.dataset.lang);
+    document.getElementById('langBtn').onclick = () => {
+      const l = document.documentElement.dataset.lang === 'zh' ? 'en' : 'zh';
+      localStorage.setItem('lang', l);
+      setLang(l);
+    };
+
+    // 深色模式切换（会记住你的选择）
+    const btn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const apply = t => {
+      document.documentElement.dataset.theme = t;
+      btn.textContent = t === 'dark' ? '☀️' : '🌙';
+    };
+    apply(saved);
+    btn.onclick = () => {
+      const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('theme', t);
+      apply(t);
+    };
+
+    // 滚动渐入（只有 JS 能运行时才启用，保证内容总能看到）
+    document.documentElement.classList.add('js');
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); }
+    }), { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // 微信二维码弹窗：点按钮打开；点关闭、点背景或按 Esc 关闭
+    const qr = document.getElementById('qrModal');
+    document.getElementById('wechatBtn').onclick = () => qr.hidden = false;
+    document.getElementById('qrClose').onclick = () => qr.hidden = true;
+    qr.onclick = e => { if (e.target === qr) qr.hidden = true; };
+    addEventListener('keydown', e => { if (e.key === 'Escape') qr.hidden = true; });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
